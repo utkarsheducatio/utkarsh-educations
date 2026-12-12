@@ -162,8 +162,19 @@ export default function Navbar({ onEnrollClick }: NavbarProps) {
             </div>
           </div>
 
-          {/* Enroll Button - Hidden on mobile, shown on tablet+ */}
-          <div className="hidden md:block flex-shrink-0">
+          {/* Action Buttons - Hidden on mobile, shown on tablet+ */}
+          <div className="hidden md:flex items-center gap-2.5 flex-shrink-0">
+            <a
+              href="https://ik.imagekit.io/qujrbo6v2/utkarsh%20edu..07.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-800 hover:border-blue-600 hover:text-blue-600 px-3 md:px-4 py-2 rounded-lg font-medium transition-colors text-sm whitespace-nowrap"
+            >
+              <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+              </svg>
+              <span>Download Brochure</span>
+            </a>
             <button
               onClick={() => {
                 onEnrollClick?.();
@@ -237,15 +248,29 @@ export default function Navbar({ onEnrollClick }: NavbarProps) {
             <a className="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded transition" href="/results">Results</a>
             <a className="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded transition" href="/contact">Contact</a>
             
-            <button
-              onClick={() => {
-                onEnrollClick?.();
-                setIsOpen(false);
-              }}
-              className="block w-full bg-gradient-to-r from-orange-500 to-red-500 text-white text-center mx-auto mt-3 py-2 rounded-lg font-semibold hover:shadow-lg transition"
-            >
-              Enroll Now
-            </button>
+            <div className="pt-3 flex flex-col gap-2">
+              <a
+                href="https://ik.imagekit.io/qujrbo6v2/utkarsh%20edu..07.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsOpen(false)}
+                className="inline-flex items-center justify-center gap-2 w-full border border-gray-300 text-gray-800 hover:border-blue-600 hover:text-blue-600 py-2 rounded-lg font-medium transition"
+              >
+                <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                </svg>
+                <span>Download Brochure</span>
+              </a>
+              <button
+                onClick={() => {
+                  onEnrollClick?.();
+                  setIsOpen(false);
+                }}
+                className="block w-full bg-gradient-to-r from-orange-500 to-red-500 text-white text-center py-2 rounded-lg font-semibold hover:shadow-lg transition"
+              >
+                Enroll Now
+              </button>
+            </div>
           </div>
         )}
       </div>

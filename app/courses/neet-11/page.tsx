@@ -253,52 +253,6 @@ export default function NEETClass11Page() {
         </div>
       </section>
 
-      {/* Fee Structure */}
-      <section className="py-16 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="bg-gradient-to-br from-blue-600 to-purple-600 rounded-3xl p-8 md:p-12 text-white text-center shadow-2xl"
-          >
-            <h2 className="text-4xl font-bold mb-4">Course Fee Structure</h2>
-            <div className="text-6xl font-bold mb-4">₹85,000</div>
-            <p className="text-xl text-blue-100 mb-6">Complete 1-Year Program</p>
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 mb-6">
-              <div className="grid md:grid-cols-3 gap-4 text-left">
-                <div>
-                  <p className="text-sm text-blue-200 mb-1">Includes</p>
-                  <p className="font-semibold">Study Material</p>
-                </div>
-                <div>
-                  <p className="text-sm text-blue-200 mb-1">Includes</p>
-                  <p className="font-semibold">Test Series</p>
-                </div>
-                <div>
-                  <p className="text-sm text-blue-200 mb-1">Includes</p>
-                  <p className="font-semibold">Doubt Support</p>
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button
-                onClick={handleEnrollClick}
-                className="bg-gradient-to-r from-orange-500 to-red-500 px-8 py-4 rounded-xl font-bold text-lg hover:from-orange-600 hover:to-red-600 transition-all shadow-lg"
-              >
-                � Enroll Now
-              </button>
-              <a
-                href="tel:9370811902"
-                className="bg-white text-blue-600 px-8 py-4 rounded-xl font-bold text-lg hover:bg-blue-50 transition-all"
-              >
-                📞 Call Now
-              </a>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
       {/* CTA Section */}
       <section className="py-16 bg-gradient-to-r from-orange-500 to-red-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

@@ -9,143 +9,157 @@ interface EnrollmentFormProps {
   courseName?: string;
 }
 
-export default function EnrollmentForm({ isOpen, onClose, courseName = '' }: EnrollmentFormProps) {
-  const [step, setStep] = useState(1);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+const WHATSAPP_NUMBER = '918668672866';
+
+const TARGET_EXAMS = ['NEET', 'JEE', 'MHT-CET'] as const;
+
+const CURRENT_CLASSES = [
+  'Class 10 (Moving to 11th)',
+  'Class 11',
+  'Class 12',
+  'Dropper / Repeater',
+] as const;
+
+const PROGRAMMES = [
+  'Special Day Boarding Batch (8 AM – 5 PM)',
+  'Regular Classroom Batch',
+] as const;
+
+const USAT_DATES = [
+  '20 Dec 2026',
+  '27 Dec 2026',
+  '3 Jan 2027',
+  '10 Jan 2027',
+  'Direct Admission (No Test)',
+] as const;
+
+function getInitialDefaults(courseName: string) {
+  const lower = courseName.toLowerCase();
+
+  let targetExam: string = 'NEET';
+  if (lower.includes('mht') || lower.includes('cet')) {
+    targetExam = 'MHT-CET';
+  } else if (lower.includes('jee')) {
+    targetExam = 'JEE';
+  }
+
+  let currentClass: string = CURRENT_CLASSES[0];
+  if (lower.includes('dropper') || lower.includes('repeater')) {
+    currentClass = 'Dropper / Repeater';
+  } else if (lower.includes('12') && !lower.includes('11')) {
+    currentClass = 'Class 12';
+  }
+
+  return {
+    targetExam,
+    currentClass,
+    programme: PROGRAMMES[0] as string,
+  };
+}
+
+export default function EnrollmentForm({
+  isOpen,
+  onClose,
+  courseName = '',
+}: EnrollmentFormProps) {
+  const defaults = getInitialDefaults(courseName);
+
   const [formData, setFormData] = useState({
     name: '',
-    email: '',
     mobile: '',
-    batch: '',
-    entryDate: '',
-    otp: '',
+    email: '',
+    currentClass: defaults.currentClass,
+    targetExam: defaults.targetExam,
+    programme: defaults.programme,
+    usatDate: USAT_DATES[0] as string,
   });
-  const [generatedOTP, setGeneratedOTP] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
 
-  const batches = [
-    'Morning Batch (7:00 AM - 10:00 AM)',
-    'Regular Batch (10:00 AM - 1:00 PM)',
-    'Afternoon Batch (2:00 PM - 5:00 PM)',
-    'Evening Batch (5:00 PM - 8:00 PM)',
-  ];
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
 
-  // Generate OTP when moving to step 3
   useEffect(() => {
-    if (step === 3 && !otpSent) {
-      const otp = Math.floor(100000 + Math.random() * 900000).toString();
-      setGeneratedOTP(otp);
-      setOtpSent(true);
-      // Simulate sending OTP
-      console.log('OTP sent to', formData.email, ':', otp);
-      alert(`OTP sent to ${formData.email}: ${otp} (This is a demo - check console)`);
-    }
-  }, [step, otpSent, formData.email]);
-
-  // Reset form when closed
-  useEffect(() => {
-    if (!isOpen) {
-      setStep(1);
+    if (isOpen) {
+      const nextDefaults = getInitialDefaults(courseName);
       setFormData({
         name: '',
-        email: '',
         mobile: '',
-        batch: '',
-        entryDate: '',
-        otp: '',
+        email: '',
+        currentClass: nextDefaults.currentClass,
+        targetExam: nextDefaults.targetExam,
+        programme: nextDefaults.programme,
+        usatDate: USAT_DATES[0],
       });
-      setGeneratedOTP('');
-      setOtpSent(false);
+      setErrors({});
+      setSubmittedUrl(null);
     }
-  }, [isOpen]);
+  }, [isOpen, courseName]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const validateStep1 = () => {
-    if (!formData.name.trim()) {
-      alert('Please enter your name');
-      return false;
-    }
-    if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      alert('Please enter a valid email');
-      return false;
-    }
-    if (!formData.mobile.trim() || !/^[0-9]{10}$/.test(formData.mobile)) {
-      alert('Please enter a valid 10-digit mobile number');
-      return false;
-    }
-    return true;
-  };
-
-  const validateStep2 = () => {
-    if (!formData.batch) {
-      alert('Please select a batch');
-      return false;
-    }
-    if (!formData.entryDate) {
-      alert('Please select entry date');
-      return false;
-    }
-    return true;
-  };
-
-  const validateStep3 = () => {
-    if (formData.otp !== generatedOTP) {
-      alert('Invalid OTP. Please try again.');
-      return false;
-    }
-    return true;
-  };
-
-  const handleNext = () => {
-    if (step === 1 && validateStep1()) {
-      setStep(2);
-    } else if (step === 2 && validateStep2()) {
-      setStep(3);
+  const handleFieldChange = (field: keyof typeof formData, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
     }
   };
 
-  const handleBack = () => {
-    if (step > 1) {
-      setStep(step - 1);
-      if (step === 3) {
-        setOtpSent(false);
-      }
+  const validate = () => {
+    const nextErrors: Record<string, string> = {};
+
+    if (!formData.name.trim() || formData.name.trim().length < 2) {
+      nextErrors.name = 'Enter student full name.';
     }
+    if (!/^[6-9][0-9]{9}$/.test(formData.mobile.trim())) {
+      nextErrors.mobile = 'Enter a valid 10-digit mobile number.';
+    }
+    if (
+      formData.email.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
+    ) {
+      nextErrors.email = 'Enter a valid email address.';
+    }
+
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const buildWhatsAppUrl = () => {
+    const lines = [
+      '*New Admission Enquiry — Utkarsh Education (2027–2029)*',
+      '',
+      `*Student Name:* ${formData.name.trim()}`,
+      `*Mobile / WhatsApp:* +91 ${formData.mobile.trim()}`,
+      `*Current Class:* ${formData.currentClass}`,
+      `*Target Exam:* ${formData.targetExam}`,
+      `*Programme:* ${formData.programme}`,
+      `*U-SAT Exam Date:* ${formData.usatDate}`,
+    ];
+
+    if (formData.email.trim()) {
+      lines.push(`*Email:* ${formData.email.trim()}`);
+    }
+    if (courseName.trim()) {
+      lines.push(`*Enquired From:* ${courseName.trim()}`);
+    }
+
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!validateStep3()) {
-      return;
-    }
+    if (!validate()) return;
 
-    setIsSubmitting(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    console.log('Form submitted:', formData);
-    alert('Enrollment successful! We will contact you shortly.');
-    
-    setIsSubmitting(false);
-    onClose();
-  };
-
-  const handleResendOTP = () => {
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    setGeneratedOTP(otp);
-    console.log('New OTP sent to', formData.email, ':', otp);
-    alert(`New OTP sent to ${formData.email}: ${otp} (This is a demo - check console)`);
+    const whatsappUrl = buildWhatsAppUrl();
+    setSubmittedUrl(whatsappUrl);
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
   if (!isOpen) return null;
+
+  const inputBase =
+    'w-full h-11 px-3.5 rounded-lg border bg-white text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800 transition-colors';
 
   return (
     <AnimatePresence>
@@ -154,270 +168,276 @@ export default function EnrollmentForm({ isOpen, onClose, courseName = '' }: Enr
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
           onClick={onClose}
         >
-          {/* Backdrop with blur */}
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-md" />
+          {/* Backdrop */}
+          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]" />
 
-          {/* Form Container */}
+          {/* Modal */}
           <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.9, opacity: 0 }}
-            transition={{ type: 'spring', duration: 0.5 }}
-            className="relative w-full max-w-2xl bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-white/20"
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            className="relative w-full max-w-lg bg-white rounded-2xl shadow-xl border border-gray-200/80 overflow-hidden my-auto max-h-[92vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Glass effect overlay */}
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-pink-500/10 pointer-events-none" />
-
             {/* Header */}
-            <div className="relative bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6">
+            <div className="px-6 pt-6 pb-4 border-b border-gray-100 flex items-start justify-between gap-4 flex-shrink-0">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-orange-600 mb-1">
+                  Admissions Open · 2027–2029
+                </p>
+                <h2 className="text-xl font-semibold text-gray-900 tracking-tight">
+                  Admission Enquiry
+                </h2>
+                <p className="text-sm text-gray-500 mt-0.5">
+                  {courseName ? `${courseName} · ` : ''}NEET, JEE &amp; MHT-CET · Akola
+                </p>
+              </div>
               <button
+                type="button"
                 onClick={onClose}
-                className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/20 transition-colors"
+                aria-label="Close form"
+                className="p-1.5 -mr-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
-              <h2 className="text-2xl font-bold mb-1">Enroll Now</h2>
-              {courseName && <p className="text-blue-100 text-sm">{courseName}</p>}
             </div>
 
-            {/* Progress Steps */}
-            <div className="relative bg-white/50 backdrop-blur-sm px-6 py-4">
-              <div className="flex items-center justify-between max-w-md mx-auto">
-                {[1, 2, 3].map((s) => (
-                  <div key={s} className="flex items-center">
-                    <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all ${
-                        step >= s
-                          ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg'
-                          : 'bg-gray-200 text-gray-400'
-                      }`}
-                    >
-                      {s}
+            {/* Body */}
+            <div className="overflow-y-auto px-6 py-5">
+              {submittedUrl ? (
+                <div className="py-2 space-y-5">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 13l4 4L19 7" />
+                      </svg>
                     </div>
-                    {s < 3 && (
-                      <div
-                        className={`w-16 h-1 mx-2 transition-all ${
-                          step > s ? 'bg-gradient-to-r from-blue-600 to-purple-600' : 'bg-gray-200'
-                        }`}
-                      />
-                    )}
+                    <div>
+                      <h3 className="text-base font-semibold text-gray-900">
+                        Enquiry ready to send on WhatsApp
+                      </h3>
+                      <p className="text-sm text-gray-500 mt-0.5">
+                        Confirm your message to <span className="font-medium text-gray-800">+91 8668672866</span> to complete your enquiry.
+                      </p>
+                    </div>
                   </div>
-                ))}
-              </div>
-              <div className="flex justify-between max-w-md mx-auto mt-2 text-xs text-gray-600">
-                <span className={step === 1 ? 'font-semibold text-blue-600' : ''}>Basic Details</span>
-                <span className={step === 2 ? 'font-semibold text-blue-600' : ''}>Batch Selection</span>
-                <span className={step === 3 ? 'font-semibold text-blue-600' : ''}>Verification</span>
-              </div>
-            </div>
 
-            {/* Form Content */}
-            <form onSubmit={handleSubmit} className="relative p-6 md:p-8">
-              <AnimatePresence mode="wait">
-                {/* Step 1: Basic Details */}
-                {step === 1 && (
-                  <motion.div
-                    key="step1"
-                    initial={{ x: 20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    exit={{ x: -20, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="space-y-5"
-                  >
+                  <dl className="divide-y divide-gray-100 border-y border-gray-100 text-sm">
+                    <div className="py-2.5 flex justify-between gap-4">
+                      <dt className="text-gray-500">Student</dt>
+                      <dd className="font-medium text-gray-900 text-right">{formData.name}</dd>
+                    </div>
+                    <div className="py-2.5 flex justify-between gap-4">
+                      <dt className="text-gray-500">Mobile</dt>
+                      <dd className="font-medium text-gray-900 text-right">+91 {formData.mobile}</dd>
+                    </div>
+                    <div className="py-2.5 flex justify-between gap-4">
+                      <dt className="text-gray-500">Course</dt>
+                      <dd className="font-medium text-gray-900 text-right">
+                        {formData.targetExam} · {formData.currentClass}
+                      </dd>
+                    </div>
+                    <div className="py-2.5 flex justify-between gap-4">
+                      <dt className="text-gray-500">Programme</dt>
+                      <dd className="font-medium text-gray-900 text-right">{formData.programme}</dd>
+                    </div>
+                    <div className="py-2.5 flex justify-between gap-4">
+                      <dt className="text-gray-500">U-SAT Date</dt>
+                      <dd className="font-medium text-gray-900 text-right">{formData.usatDate}</dd>
+                    </div>
+                  </dl>
+
+                  <div className="flex items-center gap-3 pt-1">
+                    <a
+                      href={submittedUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 inline-flex items-center justify-center h-11 px-5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-colors"
+                    >
+                      Open WhatsApp (+91 8668672866)
+                    </a>
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="h-11 px-4 rounded-lg border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                  {/* Name & Mobile */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Full Name <span className="text-red-500">*</span>
+                      <label htmlFor="enroll-name" className="block text-xs font-medium text-gray-700 mb-1.5">
+                        Student Name <span className="text-red-500">*</span>
                       </label>
                       <input
+                        id="enroll-name"
                         type="text"
-                        name="name"
                         value={formData.name}
-                        onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white/70 backdrop-blur-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                        placeholder="Enter your full name"
+                        onChange={(e) => handleFieldChange('name', e.target.value)}
+                        placeholder="Full name"
+                        className={`${inputBase} ${errors.name ? 'border-red-400' : 'border-gray-200'}`}
                       />
+                      {errors.name && <p className="text-xs text-red-600 mt-1">{errors.name}</p>}
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Email Address <span className="text-red-500">*</span>
+                      <label htmlFor="enroll-mobile" className="block text-xs font-medium text-gray-700 mb-1.5">
+                        Mobile / WhatsApp <span className="text-red-500">*</span>
                       </label>
-                      <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white/70 backdrop-blur-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                        placeholder="your.email@example.com"
-                      />
+                      <div className="flex">
+                        <span className="inline-flex items-center px-3 h-11 rounded-l-lg border border-r-0 border-gray-200 bg-gray-50 text-gray-500 text-sm">
+                          +91
+                        </span>
+                        <input
+                          id="enroll-mobile"
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          value={formData.mobile}
+                          onChange={(e) =>
+                            handleFieldChange('mobile', e.target.value.replace(/\D/g, '').slice(0, 10))
+                          }
+                          placeholder="10-digit number"
+                          className={`w-full h-11 px-3.5 rounded-r-lg border bg-white text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800 transition-colors ${
+                            errors.mobile ? 'border-red-400' : 'border-gray-200'
+                          }`}
+                        />
+                      </div>
+                      {errors.mobile && <p className="text-xs text-red-600 mt-1">{errors.mobile}</p>}
                     </div>
+                  </div>
 
+                  {/* Target Exam & Current Class */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Mobile Number <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="tel"
-                        name="mobile"
-                        value={formData.mobile}
-                        onChange={handleInputChange}
-                        maxLength={10}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white/70 backdrop-blur-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                        placeholder="10-digit mobile number"
-                      />
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Step 2: Batch Selection */}
-                {step === 2 && (
-                  <motion.div
-                    key="step2"
-                    initial={{ x: 20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    exit={{ x: -20, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="space-y-5"
-                  >
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Select Batch <span className="text-red-500">*</span>
+                      <label htmlFor="enroll-exam" className="block text-xs font-medium text-gray-700 mb-1.5">
+                        Target Exam
                       </label>
                       <select
-                        name="batch"
-                        value={formData.batch}
-                        onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white/70 backdrop-blur-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        id="enroll-exam"
+                        value={formData.targetExam}
+                        onChange={(e) => handleFieldChange('targetExam', e.target.value)}
+                        className={`${inputBase} border-gray-200`}
                       >
-                        <option value="">Choose your preferred batch timing</option>
-                        {batches.map((batch) => (
-                          <option key={batch} value={batch}>
-                            {batch}
+                        {TARGET_EXAMS.map((exam) => (
+                          <option key={exam} value={exam}>
+                            {exam}
                           </option>
                         ))}
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Entry Date <span className="text-red-500">*</span>
+                      <label htmlFor="enroll-class" className="block text-xs font-medium text-gray-700 mb-1.5">
+                        Current Class
                       </label>
-                      <input
-                        type="date"
-                        name="entryDate"
-                        value={formData.entryDate}
-                        onChange={handleInputChange}
-                        min={new Date().toISOString().split('T')[0]}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white/70 backdrop-blur-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                      />
+                      <select
+                        id="enroll-class"
+                        value={formData.currentClass}
+                        onChange={(e) => handleFieldChange('currentClass', e.target.value)}
+                        className={`${inputBase} border-gray-200`}
+                      >
+                        {CURRENT_CLASSES.map((cls) => (
+                          <option key={cls} value={cls}>
+                            {cls}
+                          </option>
+                        ))}
+                      </select>
                     </div>
+                  </div>
 
-                    <div className="bg-blue-50/70 backdrop-blur-sm rounded-xl p-4 border border-blue-200">
-                      <h4 className="font-semibold text-blue-900 mb-2">Selected Details:</h4>
-                      <div className="text-sm text-gray-700 space-y-1">
-                        <p><strong>Name:</strong> {formData.name}</p>
-                        <p><strong>Email:</strong> {formData.email}</p>
-                        <p><strong>Mobile:</strong> {formData.mobile}</p>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Step 3: OTP Verification */}
-                {step === 3 && (
-                  <motion.div
-                    key="step3"
-                    initial={{ x: 20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    exit={{ x: -20, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="space-y-5"
-                  >
-                    <div className="text-center bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-6 border border-blue-200">
-                      <div className="w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                      </div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-2">Verify Your Email</h3>
-                      <p className="text-sm text-gray-600">
-                        We've sent a 6-digit OTP to<br />
-                        <strong className="text-blue-600">{formData.email}</strong>
-                      </p>
+                  {/* Programme & U-SAT Exam Date */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="enroll-programme" className="block text-xs font-medium text-gray-700 mb-1.5">
+                        Preferred Programme
+                      </label>
+                      <select
+                        id="enroll-programme"
+                        value={formData.programme}
+                        onChange={(e) => handleFieldChange('programme', e.target.value)}
+                        className={`${inputBase} border-gray-200`}
+                      >
+                        {PROGRAMMES.map((prog) => (
+                          <option key={prog} value={prog}>
+                            {prog}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Enter OTP <span className="text-red-500">*</span>
+                      <label htmlFor="enroll-usat" className="block text-xs font-medium text-gray-700 mb-1.5">
+                        U-SAT Exam Date
                       </label>
-                      <input
-                        type="text"
-                        name="otp"
-                        value={formData.otp}
-                        onChange={handleInputChange}
-                        maxLength={6}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white/70 backdrop-blur-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-center text-2xl font-semibold tracking-widest"
-                        placeholder="000000"
-                      />
+                      <select
+                        id="enroll-usat"
+                        value={formData.usatDate}
+                        onChange={(e) => handleFieldChange('usatDate', e.target.value)}
+                        className={`${inputBase} border-gray-200`}
+                      >
+                        {USAT_DATES.map((date) => (
+                          <option key={date} value={date}>
+                            {date}
+                          </option>
+                        ))}
+                      </select>
                     </div>
+                  </div>
 
+                  {/* Optional Email */}
+                  <div>
+                    <label htmlFor="enroll-email" className="block text-xs font-medium text-gray-700 mb-1.5">
+                      Email <span className="text-gray-400 font-normal">(optional)</span>
+                    </label>
+                    <input
+                      id="enroll-email"
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => handleFieldChange('email', e.target.value)}
+                      placeholder="name@example.com"
+                      className={`${inputBase} ${errors.email ? 'border-red-400' : 'border-gray-200'}`}
+                    />
+                    {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email}</p>}
+                  </div>
+
+                  {/* Submit */}
+                  <div className="pt-2">
                     <button
-                      type="button"
-                      onClick={handleResendOTP}
-                      className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                      type="submit"
+                      className="w-full h-11 px-5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors"
                     >
-                      Didn't receive OTP? Resend
+                      Continue to WhatsApp →
                     </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  </div>
 
-              {/* Action Buttons */}
-              <div className="flex gap-3 mt-8">
-                {step > 1 && (
-                  <button
-                    type="button"
-                    onClick={handleBack}
-                    className="flex-1 px-6 py-3 rounded-xl border-2 border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition-all"
-                  >
-                    Back
-                  </button>
-                )}
-                {step < 3 ? (
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold hover:shadow-lg hover:scale-105 transition-all"
-                  >
-                    Next Step
-                  </button>
-                ) : (
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 text-white font-semibold hover:shadow-lg hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? (
-                      <span className="flex items-center justify-center gap-2">
-                        <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                        </svg>
-                        Submitting...
-                      </span>
-                    ) : (
-                      'Complete Enrollment'
-                    )}
-                  </button>
-                )}
-              </div>
-            </form>
+                  {/* Footer */}
+                  <div className="pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs text-gray-500">
+                    <span>
+                      Helpline:{' '}
+                      <a href="tel:8668672866" className="text-gray-700 hover:underline">
+                        8668672866
+                      </a>
+                      {' · '}
+                      <a href="tel:9370811902" className="text-gray-700 hover:underline">
+                        9370811902
+                      </a>
+                    </span>
+                    <span>Toshniwal Layout, Akola</span>
+                  </div>
+                </form>
+              )}
+            </div>
           </motion.div>
         </motion.div>
       )}

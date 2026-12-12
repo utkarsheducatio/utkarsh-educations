@@ -156,10 +156,6 @@ export default function JEEClass12Page() {
                     <p className="text-white/90">JEE Main + JEE Advanced</p>
                   </div>
                   <div className="bg-white/20 rounded-lg p-4">
-                    <p className="font-semibold mb-2">💰 Fee Structure</p>
-                    <p className="text-white/90">₹1,35,000 per year</p>
-                  </div>
-                  <div className="bg-white/20 rounded-lg p-4">
                     <p className="font-semibold mb-2">✨ Highlights</p>
                     <p className="text-white/90">Advanced curriculum with intensive tests</p>
                   </div>
