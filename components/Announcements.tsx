@@ -206,7 +206,7 @@ export default function Announcements() {
                 viewport={{ once: true }}
                 className="text-3xl md:text-4xl font-bold mb-4"
               >
-                Admissions Open for 2025-26 Batch!
+                Admissions Open for 2027-29 Session!
               </motion.h3>
               <motion.p
                 initial={{ opacity: 0, y: 20 }}

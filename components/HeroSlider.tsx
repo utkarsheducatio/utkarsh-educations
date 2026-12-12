@@ -7,26 +7,22 @@ interface HeroSliderProps {
   onEnrollClick?: (courseName?: string) => void;
 }
 
-const banners = [
+interface Banner {
+  key: string;
+  url: string;
+  alt: string;
+}
+
+const banners: Banner[] = [
   {
     key: 'banner-0',
-    url: 'https://ik.imagekit.io/qujrbo6v2/profile-page-2.jpg?updatedAt=1767678723261',
-    alt: 'Utkarsh Education Banner'
+    url: 'https://ik.imagekit.io/qujrbo6v2/U-SAT%202027%20Scholarship%20Exam%20Banner.png',
+    alt: 'U-SAT 2027 Scholarship Exam Banner',
   },
   {
     key: 'banner-1',
-    url: 'https://ik.imagekit.io/qujrbo6v2/Untitled-1.gif?updatedAt=1769612431511',
-    alt: 'Utkarsh Education Banner 1'
-  },
-  {
-    key: 'banner-2',
-    url: 'https://ik.imagekit.io/qujrbo6v2/2.gif?updatedAt=1769658696783',
-    alt: 'Utkarsh Education Banner 2'
-  },
-  {
-    key: 'banner-3',
-    url: 'https://ik.imagekit.io/qujrbo6v2/profile%20page%201%20(1).jpg?updatedAt=1767678737054',
-    alt: 'Utkarsh Education Banner 3'
+    url: 'https://ik.imagekit.io/qujrbo6v2/Special%20Day%20Boarding%20Batch%20Banner.png',
+    alt: 'Special Day Boarding Batch Banner',
   },
 ];
 
@@ -41,25 +37,28 @@ export default function HeroSlider({ onEnrollClick }: HeroSliderProps) {
     return () => clearInterval(interval);
   }, []);
 
+  if (banners.length === 0) return null;
+
   const goToSlide = (index: number) => setCurrentSlide(index);
   const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % banners.length);
   const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + banners.length) % banners.length);
 
   return (
-    <div className="relative bg-white overflow-hidden -mt-12">
-      <div className="relative w-full h-[300px] sm:h-[400px] md:h-[500px] lg:h-[600px] xl:h-[700px]">
+    <div className="relative w-full bg-white overflow-hidden">
+      <div className="relative w-full grid">
         {banners.map((banner, index) => (
           <div
             key={banner.key}
-            className={`absolute inset-0 transition-opacity duration-700 ${
-              index === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'
+            className={`col-start-1 row-start-1 w-full transition-opacity duration-700 ${
+              index === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
             }`}
           >
             <Image
               src={banner.url}
               alt={banner.alt}
-              fill
-              className="object-contain"
+              width={1920}
+              height={750}
+              className="w-full h-auto block"
               priority={index === 0}
               sizes="100vw"
               unoptimized

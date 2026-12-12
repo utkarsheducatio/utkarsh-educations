@@ -5,6 +5,7 @@ import Navbar from '@/components/Navbar';
 import HeroSlider from '@/components/HeroSlider';
 import QuickAdmission from '@/components/QuickAdmission';
 import Features from '@/components/Features';
+import DayBoarding from '@/components/DayBoarding';
 import Courses from '@/components/Courses';
 import WhyUs from '@/components/WhyUs';
 import Announcements from '@/components/Announcements';
@@ -27,6 +28,7 @@ export default function Home() {
       <HeroSlider onEnrollClick={handleEnrollClick} />
       <QuickAdmission onEnrollClick={handleEnrollClick} />
       <Features />
+      <DayBoarding onEnrollClick={handleEnrollClick} />
       <Courses onEnrollClick={handleEnrollClick} />
       <WhyUs />
       <Announcements />

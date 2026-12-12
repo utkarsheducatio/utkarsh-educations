@@ -43,7 +43,7 @@ export default function NEETClass11Page() {
   ];
 
   const batchDetails = [
-    { label: 'Batch Start Date', value: 'June 2026', icon: '📅' },
+    { label: 'Academic Session', value: '2027-29', icon: '📅' },
     { label: 'Duration', value: '2 Year Program', icon: '⏱️' },
     { label: 'Class Schedule', value: 'Mon-Sat, 6 Days/Week', icon: '🗓️' },
     { label: 'Batch Size', value: 'Limited to 30 Students', icon: '👥' },
@@ -76,7 +76,7 @@ export default function NEETClass11Page() {
               transition={{ duration: 0.8 }}
             >
               <div className="inline-block bg-yellow-400 text-blue-900 px-4 py-2 rounded-full font-semibold mb-4">
-                🔥 Admissions Open for 2026
+                🔥 Admissions Open for 2027-29 Session
               </div>
               <h1 className="text-5xl md:text-6xl font-bold mb-6">
                 NEET Class 11 + 12

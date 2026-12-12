@@ -44,7 +44,7 @@ export default function MHTCETClass11Page() {
   ];
 
   const batchDetails = [
-    { label: 'Batch Start Date', value: 'June 2026', icon: '📅' },
+    { label: 'Academic Session', value: '2027-29', icon: '📅' },
     { label: 'Duration', value: '2 Year Program', icon: '⏱️' },
     { label: 'Class Schedule', value: 'Mon-Sat, 6 Days/Week', icon: '🗓️' },
     { label: 'Batch Size', value: 'Limited to 30 Students', icon: '👥' },

@@ -40,11 +40,11 @@ const courseMetadata: Record<string, { title: string; description: string; keywo
     ],
   },
   'neet-test-series': {
-    title: 'NEET Test Series 2024 | 250+ Mock Tests in Akola',
+    title: 'NEET Test Series 2027-29 | 250+ Mock Tests in Akola',
     description: 'Premium NEET test series with 250+ full-length mock tests, instant solutions, performance analytics, and rank comparison for medical entrance exam.',
     keywords: [
       'NEET mock tests online',
-      'NEET test series 2024',
+      'NEET test series 2027-29',
       'NEET practice tests',
       'Full-length NEET exams',
       'NEET previous year papers',
@@ -100,11 +100,11 @@ const courseMetadata: Record<string, { title: string; description: string; keywo
     ],
   },
   'jee-test-series': {
-    title: 'JEE Test Series 2024 | 315+ Mock Tests (Mains + Advanced)',
+    title: 'JEE Test Series 2027-29 | 315+ Mock Tests (Mains + Advanced)',
     description: 'Premium JEE test series with 315+ full-length mock tests covering Mains and Advanced, instant solutions, and detailed performance analysis.',
     keywords: [
       'JEE mock tests online',
-      'JEE test series 2024',
+      'JEE test series 2027-29',
       'JEE mains mock tests',
       'JEE advanced mock tests',
       'Full-length JEE exams',
@@ -148,11 +148,11 @@ const courseMetadata: Record<string, { title: string; description: string; keywo
     ],
   },
   'mht-cet-test-series': {
-    title: 'MHT-CET Test Series 2024 | 175+ Mock Tests',
+    title: 'MHT-CET Test Series 2027-29 | 175+ Mock Tests',
     description: 'Premium MHT-CET test series with 175+ full-length mock tests, instant solutions, and detailed analytics for Maharashtra state entrance exam.',
     keywords: [
       'MHT-CET mock tests online',
-      'MHT-CET test series 2024',
+      'MHT-CET test series 2027-29',
       'CET practice tests',
       'Full-length CET exams',
       'CET previous year papers',
